@@ -10,7 +10,6 @@ TEST_FRACTION = 0.20      # 20% of rows are kept for testing
 COLUMNS_TO_SCALE = ["Time", "Amount"]
 
 
-# ======================= PART A: cleaning =======================
 def clean_data(df):
     """Drop completely empty rows and duplicate rows; make Class an int."""
     rows_at_start = len(df)
@@ -24,7 +23,34 @@ def clean_data(df):
     return df
 
 
+
+
+def separate_inputs_and_answer(df):
+    """Return X (all columns except Class) and y (the Class column)."""
+    X = df.drop(columns=["Class"])
+    y = df["Class"]
+    return X, y
+
+
+def make_train_test_split(X, y):
+    """Split into training and testing parts.
+
+    stratify=y -> both parts get the same share of fraud cases.
+    random_state -> the split is the same every time we run it.
+    """
+    return train_test_split(
+        X,
+        y,
+        test_size=TEST_FRACTION,
+        random_state=SEED,
+        stratify=y,
+    )
+
+
 if __name__ == "__main__":
     data = load_data()
     data = clean_data(data)
-    print("Shape after cleaning:", data.shape)
+    X, y = separate_inputs_and_answer(data)
+    X_train, X_test, y_train, y_test = make_train_test_split(X, y)
+    print("Train:", X_train.shape, "| Test:", X_test.shape)
+    print("Fraud in train:", y_train.sum(), "| Fraud in test:", y_test.sum())
