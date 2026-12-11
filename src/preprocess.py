@@ -4,9 +4,9 @@ from sklearn.preprocessing import StandardScaler
 
 from src.data_loader import load_data
 
-# ---- Settings (kept at the top so they are easy to find and change) ----
-SEED = 42                 # same seed = same random split for everyone
-TEST_FRACTION = 0.20      # 20% of rows are kept for testing
+
+SEED = 42          
+TEST_FRACTION = 0.20      
 COLUMNS_TO_SCALE = ["Time", "Amount"]
 
 
@@ -14,9 +14,9 @@ def clean_data(df):
     """Drop completely empty rows and duplicate rows; make Class an int."""
     rows_at_start = len(df)
 
-    df = df.dropna(how="all")      # a row with NO values at all is useless
-    df = df.drop_duplicates()      # keep only the first copy of repeated rows
-    df = df.reset_index(drop=True) # renumber rows 0, 1, 2, ...
+    df = df.dropna(how="all")      
+    df = df.drop_duplicates()      
+    df = df.reset_index(drop=True) 
     df["Class"] = df["Class"].astype(int)
 
     print(f"Cleaning: {rows_at_start} rows -> {len(df)} rows")
@@ -43,7 +43,7 @@ def make_train_test_split(X, y):
         random_state=SEED,
         stratify=y,
     )
-# ======================= PART C: scaling =======================
+
 def scale_columns(X_train, X_test):
     """Scale Time and Amount (mean 0, standard deviation 1).
 
@@ -53,14 +53,14 @@ def scale_columns(X_train, X_test):
     """
     scaler = StandardScaler()
 
-    train_scaled = X_train.copy()   # copy so we do not change the originals
+    train_scaled = X_train.copy() 
     test_scaled = X_test.copy()
 
     train_scaled[COLUMNS_TO_SCALE] = scaler.fit_transform(X_train[COLUMNS_TO_SCALE])
     test_scaled[COLUMNS_TO_SCALE] = scaler.transform(X_test[COLUMNS_TO_SCALE])
 
     return train_scaled, test_scaled, scaler
-# ======================= PART D: one function for everyone =======================
+
 def get_train_test_data(path=None):
     """Run every step and return: X_train, X_test, y_train, y_test.
 
