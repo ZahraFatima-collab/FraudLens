@@ -23,8 +23,6 @@ def clean_data(df):
     return df
 
 
-
-
 def separate_inputs_and_answer(df):
     """Return X (all columns except Class) and y (the Class column)."""
     X = df.drop(columns=["Class"])
@@ -45,12 +43,29 @@ def make_train_test_split(X, y):
         random_state=SEED,
         stratify=y,
     )
+# ======================= PART C: scaling =======================
+def scale_columns(X_train, X_test):
+    """Scale Time and Amount (mean 0, standard deviation 1).
 
+    The scaler LEARNS only from the training data (fit), then the same
+    numbers are APPLIED to the test data (transform). Learning from the
+    test data would be "data leakage" and would make results look too good.
+    """
+    scaler = StandardScaler()
+
+    train_scaled = X_train.copy()   # copy so we do not change the originals
+    test_scaled = X_test.copy()
+
+    train_scaled[COLUMNS_TO_SCALE] = scaler.fit_transform(X_train[COLUMNS_TO_SCALE])
+    test_scaled[COLUMNS_TO_SCALE] = scaler.transform(X_test[COLUMNS_TO_SCALE])
+
+    return train_scaled, test_scaled, scaler
 
 if __name__ == "__main__":
     data = load_data()
     data = clean_data(data)
     X, y = separate_inputs_and_answer(data)
     X_train, X_test, y_train, y_test = make_train_test_split(X, y)
-    print("Train:", X_train.shape, "| Test:", X_test.shape)
-    print("Fraud in train:", y_train.sum(), "| Fraud in test:", y_test.sum())
+    X_train, X_test, scaler = scale_columns(X_train, X_test)
+    print("Scaled training columns (mean should be ~0, std ~1):")
+    print(X_train[COLUMNS_TO_SCALE].agg(["mean", "std"]).round(3))
