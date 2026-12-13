@@ -1,5 +1,7 @@
+import os
 import time
 
+import joblib
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.neighbors import KNeighborsClassifier
 
@@ -7,8 +9,8 @@ from src.preprocess import get_train_test_data
 
 
 
-RANDOM_STATE = 42   # same number everywhere, so results can be repeated
-
+RANDOM_STATE = 42   
+MODEL_DIR = "models"
 
 def train_decision_tree(X_train, y_train, class_weight=None, max_depth=None):
     """Train a Decision Tree.
@@ -49,6 +51,21 @@ def train_all_models(X_train, y_train):
 
     return models
 
+def top_features(tree_model, columns, n=5):
+    """Return the n columns that the tree used the most, with their scores."""
+    pairs = zip(columns, tree_model.feature_importances_)
+    ranked = sorted(pairs, key=lambda p: p[1], reverse=True)
+    return ranked[:n]
+
+
+def save_models(models):
+    """Save every trained model in the models/ folder."""
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    for name, model in models.items():
+        file_name = name.lower().replace(" ", "_").replace("(", "").replace(")", "")
+        joblib.dump(model, os.path.join(MODEL_DIR, file_name + ".joblib"))
+        print("Saved", file_name + ".joblib")
+
 if __name__ == "__main__":
     X_train, X_test, y_train, y_test = get_train_test_data()
 
@@ -59,3 +76,10 @@ if __name__ == "__main__":
         predicted = model.predict(X_test)
         print(f"{name}: predicted {predicted.sum()} frauds "
               f"(real number: {y_test.sum()})")
+
+    print("\nMost important columns for the Decision Tree:")
+    for column, score in top_features(models["Decision Tree"], X_train.columns):
+        print(f"  {column}: {score:.3f}")
+
+    print()
+    save_models(models)
