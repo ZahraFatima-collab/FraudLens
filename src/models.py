@@ -1,6 +1,11 @@
+import time
+
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.neighbors import KNeighborsClassifier
+
 from src.preprocess import get_train_test_data
+
+
 
 RANDOM_STATE = 42   # same number everywhere, so results can be repeated
 
@@ -19,19 +24,38 @@ def train_decision_tree(X_train, y_train, class_weight=None, max_depth=None):
     )
     model.fit(X_train, y_train)
     return model
+
 def train_knn(X_train, y_train, n_neighbors=5):
     model = KNeighborsClassifier(n_neighbors=n_neighbors, n_jobs=-1)
     model.fit(X_train, y_train)
     return model
 
+def train_all_models(X_train, y_train):
+    """Train every model we compare. Returns a dictionary: name -> model."""
+    models = {}
+
+    start = time.time()
+    models["Decision Tree"] = train_decision_tree(X_train, y_train)
+    print(f"Decision Tree trained in {time.time() - start:.1f} s")
+
+    start = time.time()
+    models["Decision Tree (balanced)"] = train_decision_tree(
+        X_train, y_train, class_weight="balanced")
+    print(f"Decision Tree (balanced) trained in {time.time() - start:.1f} s")
+
+    start = time.time()
+    models["KNN"] = train_knn(X_train, y_train)
+    print(f"KNN trained in {time.time() - start:.1f} s")
+
+    return models
+
 if __name__ == "__main__":
     X_train, X_test, y_train, y_test = get_train_test_data()
 
-    tree = train_decision_tree(X_train, y_train)
-    print("Tree depth:", tree.get_depth(), "| leaves:", tree.get_n_leaves())
-    print("Tree: frauds predicted on test set:", tree.predict(X_test).sum(),
-          "(real number:", y_test.sum(), ")")
+    models = train_all_models(X_train, y_train)
 
-    knn = train_knn(X_train, y_train)
-    print("KNN: frauds predicted on test set:", knn.predict(X_test).sum(),
-          "(real number:", y_test.sum(), ")")
+    print()
+    for name, model in models.items():
+        predicted = model.predict(X_test)
+        print(f"{name}: predicted {predicted.sum()} frauds "
+              f"(real number: {y_test.sum()})")
