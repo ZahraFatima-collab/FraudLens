@@ -18,7 +18,7 @@ from sklearn.metrics import (
 )
 
 from src.preprocess import get_train_test_data
-from sklearn.tree import DecisionTreeClassifier
+from src.models import train_all_models
 
 
 # PART A: Calculate evaluation metrics
@@ -54,7 +54,13 @@ def plot_confusion_matrix(y_true, y_pred, model_name):
     figures_dir = Path("reports/figures")
     figures_dir.mkdir(parents=True, exist_ok=True)
 
-    filename = model_name.lower().replace(" ", "_")
+    filename = (
+        model_name.lower()
+        .replace(" ", "_")
+        .replace("(", "")
+        .replace(")", "")
+    )
+
     save_path = figures_dir / f"confusion_{filename}.png"
 
     plt.savefig(save_path, dpi=300, bbox_inches="tight")
@@ -69,6 +75,7 @@ def evaluate_model(model, X_test, y_test, model_name):
     y_pred = model.predict(X_test)
 
     print(f"\nClassification Report - {model_name}")
+
     print(
         classification_report(
             y_test,
@@ -111,19 +118,22 @@ if __name__ == "__main__":
     # Load prepared dataset
     X_train, X_test, y_train, y_test = get_train_test_data()
 
-    # Create Decision Tree
-    model = DecisionTreeClassifier(random_state=42)
+    # Train all three models
+    models = train_all_models(X_train, y_train)
 
-    # Train model
-    model.fit(X_train, y_train)
+    # Evaluate every model
+    all_results = []
 
-    # Evaluate model
-    results = evaluate_model(
-        model,
-        X_test,
-        y_test,
-        "Decision Tree"
-    )
+    for model_name, model in models.items():
 
-    # Save evaluation results
-    save_results([results])
+        results = evaluate_model(
+            model,
+            X_test,
+            y_test,
+            model_name
+        )
+
+        all_results.append(results)
+
+    # Save combined results
+    save_results(all_results)
